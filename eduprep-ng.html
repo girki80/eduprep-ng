@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EduPrep NG — WAEC · JAMB · NECO Revision</title>
+<meta name="description" content="Free AI-powered revision questions for WAEC, JAMB and NECO. 30 questions per subject, instant explanations, randomised every session."/>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --green:#00C896;--navy:#0B1D35;--gold:#FFB800;
+  --white:#F4F9FF;--muted:#8FA8C8;--danger:#FF5757;
+  --card-bg:#0f2540;--radius:16px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Sora",sans-serif;background:var(--navy);color:var(--white);min-height:100vh;overflow-x:hidden;display:flex;flex-direction:column}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(0,200,150,.08) 0%,transparent 60%),
+  radial-gradient(ellipse 60% 50% at 80% 80%,rgba(255,184,0,.06) 0%,transparent 60%)}
+
+/* PERSISTENT HEADER */
+#app-header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);
+  background:rgba(11,29,53,.93);border-bottom:1px solid rgba(255,255,255,.07);
+  display:flex;align-items:center;justify-content:space-between;padding:13px 26px;gap:12px}
+.logo{font-family:"DM Serif Display",serif;font-size:1.4rem;color:var(--green);
+  letter-spacing:-.5px;white-space:nowrap;cursor:pointer;flex-shrink:0}
+.logo span{color:var(--gold)}
+.hdr-right{display:flex;align-items:center;gap:10px}
+.home-btn{display:flex;align-items:center;gap:6px;
+  background:rgba(0,200,150,.1);border:1.5px solid rgba(0,200,150,.35);
+  color:var(--green);border-radius:50px;padding:6px 15px;
+  font-family:"Sora",sans-serif;font-size:.71rem;font-weight:700;
+  cursor:pointer;transition:all .2s;white-space:nowrap;letter-spacing:.3px}
+.home-btn:hover{background:rgba(0,200,150,.22);border-color:var(--green)}
+.home-btn svg{width:13px;height:13px;flex-shrink:0}
+.exam-badges{display:flex;gap:5px}
+.badge{font-size:.56rem;font-weight:700;letter-spacing:1.5px;padding:3px 9px;border-radius:50px;border:1.5px solid}
+.b-waec{border-color:var(--green);color:var(--green)}
+.b-jamb{border-color:var(--gold);color:var(--gold)}
+.b-neco{border-color:#7eb8ff;color:#7eb8ff}
+
+/* SCREENS */
+#page-body{flex:1;position:relative;z-index:1}
+.screen{display:none}
+.screen.active{display:block}
+
+/* PERSISTENT FOOTER */
+#app-footer{position:relative;z-index:10;background:rgba(7,18,36,.97);
+  border-top:1px solid rgba(255,255,255,.07);padding:26px 26px 18px}
+.footer-inner{max-width:900px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:13px}
+.footer-logo{font-family:"DM Serif Display",serif;font-size:1.1rem;color:var(--green)}
+.footer-logo span{color:var(--gold)}
+.footer-links{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.footer-links a{font-size:.71rem;color:var(--muted);text-decoration:none;letter-spacing:.2px;transition:color .2s}
+.footer-links a:hover{color:var(--white)}
+.footer-copy{font-size:.63rem;color:rgba(143,168,200,.42);text-align:center;line-height:1.6}
+
+/* ═══ SCREEN 1 — HOME ═══ */
+#home{padding:0 0 48px}
+.hero{text-align:center;padding:44px 20px 32px;display:flex;flex-direction:column;align-items:center}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;
+  background:rgba(0,200,150,.1);border:1.5px solid rgba(0,200,150,.25);
+  color:var(--green);border-radius:50px;padding:5px 16px;
+  font-size:.67rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:18px}
+.hero-title{font-family:"DM Serif Display",serif;font-size:clamp(2rem,5.5vw,3.8rem);
+  line-height:1.1;margin-bottom:15px}
+.hero-title em{font-style:italic;color:var(--green)}
+.hero-title .hl{color:var(--gold)}
+.hero-sub{font-size:.92rem;color:var(--muted);max-width:520px;line-height:1.8;margin-bottom:0}
+.hero-sub strong{color:var(--white)}
+.setup-divider{width:100%;max-width:860px;margin:0 auto 30px;
+  height:1px;background:rgba(255,255,255,.06)}
+.setup{max-width:860px;margin:0 auto;padding:0 20px;display:flex;flex-direction:column;align-items:center}
+.slabel{font-size:.6rem;font-weight:700;letter-spacing:2px;color:var(--muted);
+  text-transform:uppercase;margin-bottom:10px;align-self:flex-start}
+
+/* scorecard */
+.live-scorecard{width:100%;background:var(--card-bg);border:1.5px solid rgba(255,255,255,.07);
+  border-radius:16px;padding:16px 20px;margin-bottom:26px;display:none}
+.lsc-title{font-size:.6rem;font-weight:700;letter-spacing:2px;color:var(--muted);
+  text-transform:uppercase;margin-bottom:11px;text-align:center}
+.lsc-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.lsc-item{flex:1;min-width:70px;background:rgba(255,255,255,.04);
+  border:1.5px solid rgba(255,255,255,.08);border-radius:11px;padding:10px 6px;text-align:center}
+.lsc-num{font-size:1.3rem;font-weight:800;color:var(--green)}
+.lsc-lbl{font-size:.56rem;color:var(--muted);margin-top:2px;letter-spacing:.5px;text-transform:uppercase}
+.lsc-item.lsc-wrong .lsc-num{color:var(--danger)}
+.lsc-item.lsc-pct .lsc-num{color:var(--gold)}
+
+/* exam tabs */
+.exam-row{display:flex;gap:8px;margin-bottom:26px;flex-wrap:wrap;justify-content:center}
+.exam-btn{padding:8px 22px;border-radius:50px;font-family:"Sora",sans-serif;font-weight:700;
+  font-size:.74rem;letter-spacing:.8px;cursor:pointer;border:2px solid;transition:all .2s;background:transparent}
+.exam-btn.waec{border-color:var(--green);color:var(--green)}
+.exam-btn.jamb{border-color:var(--gold);color:var(--gold)}
+.exam-btn.neco{border-color:#7eb8ff;color:#7eb8ff}
+.exam-btn.active.waec{background:var(--green);color:var(--navy)}
+.exam-btn.active.jamb{background:var(--gold);color:var(--navy)}
+.exam-btn.active.neco{background:#7eb8ff;color:var(--navy)}
+
+/* subject grid */
+.combo-hint{font-size:.76rem;color:var(--muted);margin-bottom:11px;align-self:flex-start}
+.combo-hint strong{color:var(--white)}
+.subj-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;width:100%;margin-bottom:8px}
+.sc{background:var(--card-bg);border:1.5px solid rgba(255,255,255,.07);
+  border-radius:11px;padding:10px 6px 9px;cursor:pointer;
+  transition:all .18s ease;text-align:center;position:relative;overflow:hidden;user-select:none}
+.sc::after{content:"";position:absolute;bottom:0;left:0;right:0;height:2.5px;
+  transform:scaleX(0);transition:transform .18s;border-radius:0 0 11px 11px}
+.sc:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.2)}
+.sc.sel{border-color:rgba(255,255,255,.38);transform:scale(1.03)}
+.sc.sel::after,.sc:hover::after{transform:scaleX(1)}
+.sc.dim{opacity:.25;cursor:not-allowed;transform:none!important;pointer-events:none}
+.sc.s-math::after{background:var(--gold)} .sc.s-eng::after{background:#7eb8ff}
+.sc.s-bio::after{background:#5ef0a0} .sc.s-chem::after{background:var(--green)}
+.sc.s-phy::after{background:#ff7eb8} .sc.s-gov::after{background:#c084fc}
+.sc.s-econ::after{background:#fb923c} .sc.s-geo::after{background:#34d399}
+.sc.s-lit::after{background:#f87171} .sc.s-agric::after{background:#a3e635}
+.sc .si{font-size:1.25rem;margin-bottom:5px;line-height:1}
+.sc .sn{font-weight:700;font-size:.65rem;letter-spacing:.1px;line-height:1.2}
+.sc .sq{font-size:.53rem;color:var(--muted);margin-top:2px;line-height:1.3}
+.sc .sbadge{position:absolute;top:4px;right:4px;width:16px;height:16px;border-radius:50%;
+  background:var(--green);color:var(--navy);font-size:.55rem;font-weight:800;
+  display:none;align-items:center;justify-content:center}
+.sc.sel .sbadge{display:flex}
+
+/* combo strip */
+.combo-strip{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;
+  min-height:30px;margin-bottom:18px;width:100%}
+.ctag{display:flex;align-items:center;gap:5px;padding:4px 12px;border-radius:50px;
+  font-size:.67rem;font-weight:700;border:1.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05)}
+
+/* timer */
+.timer-row{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap;justify-content:center}
+.timer-btn{padding:6px 15px;border-radius:50px;font-family:"Sora",sans-serif;font-weight:600;
+  font-size:.7rem;cursor:pointer;border:1.5px solid rgba(255,255,255,.14);
+  color:var(--muted);background:transparent;transition:all .2s}
+.timer-btn.active{border-color:var(--gold);color:var(--gold);background:rgba(255,184,0,.1)}
+
+/* start btn */
+.start-btn{background:var(--green);color:var(--navy);border:none;border-radius:50px;
+  padding:14px 40px;font-family:"Sora",sans-serif;font-size:.91rem;font-weight:800;
+  cursor:pointer;letter-spacing:.5px;box-shadow:0 8px 28px rgba(0,200,150,.32);transition:all .2s}
+.start-btn:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(0,200,150,.42)}
+.start-btn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* ═══ SCREEN 2 — QUIZ ═══ */
+.quiz-inner{max-width:800px;margin:0 auto;padding:20px 20px 48px;display:flex;flex-direction:column}
+.quiz-topbar{display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:13px;gap:8px;flex-wrap:wrap}
+.q-counter{font-size:.73rem;color:var(--muted);font-weight:600;white-space:nowrap}
+.score-chip{background:rgba(0,200,150,.15);color:var(--green);border-radius:50px;
+  padding:4px 11px;font-size:.71rem;font-weight:700;white-space:nowrap}
+.quiz-meta{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.tdisp{display:flex;align-items:center;gap:6px;background:var(--card-bg);
+  border:1.5px solid rgba(255,255,255,.08);border-radius:10px;padding:6px 12px;
+  min-width:76px;justify-content:center}
+.tdisp.warn{border-color:var(--gold);background:rgba(255,184,0,.08)}
+.tdisp.danger{border-color:var(--danger);background:rgba(255,87,87,.1);animation:pulse .6s ease infinite alternate}
+.tclock{font-size:.96rem;font-weight:800;font-variant-numeric:tabular-nums}
+.tdisp.warn .tclock{color:var(--gold)} .tdisp.danger .tclock{color:var(--danger)}
+@keyframes pulse{from{opacity:1}to{opacity:.55}}
+
+/* enhanced progress bars */
+.prog-wrap{margin-bottom:20px;background:var(--card-bg);
+  border:1.5px solid rgba(255,255,255,.07);border-radius:14px;padding:14px 16px}
+.prog-block{margin-bottom:10px} .prog-block:last-child{margin-bottom:0}
+.prog-labels{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.prog-lbl-left{display:flex;align-items:center;gap:5px}
+.prog-lbl-icon{font-size:.67rem}
+.prog-lbl-text{font-size:.62rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.prog-lbl-right{font-size:.67rem;font-weight:700;font-variant-numeric:tabular-nums}
+.prog-track{height:10px;background:rgba(255,255,255,.06);border-radius:50px;overflow:hidden;position:relative}
+.prog-track::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background-image:repeating-linear-gradient(90deg,transparent,transparent calc(10% - 1px),rgba(255,255,255,.06) calc(10% - 1px),rgba(255,255,255,.06) 10%)}
+.prog-fill{height:100%;border-radius:50px;position:relative;min-width:4px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.pf-overall{background:linear-gradient(90deg,#00C896,#00e8b0);box-shadow:0 0 10px rgba(0,200,150,.5)}
+.pf-subj{background:linear-gradient(90deg,#FFB800,#FFD700);box-shadow:0 0 10px rgba(255,184,0,.45)}
+.prog-fill::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.18) 50%,transparent);
+  animation:shimmer 2.2s ease infinite}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(200%)}}
+.prog-divider{height:1px;background:rgba(255,255,255,.06);margin:10px 0}
+
+/* subject divider */
+.sdiv{background:var(--card-bg);border:1.5px solid rgba(255,255,255,.1);
+  border-radius:18px;padding:28px 20px;margin-bottom:16px;text-align:center;animation:fadeUp .4s ease}
+.sdiv-icon{font-size:2.5rem;margin-bottom:8px}
+.sdiv-title{font-family:"DM Serif Display",serif;font-size:1.5rem;margin-bottom:5px}
+.sdiv-meta{font-size:.79rem;color:var(--muted);margin-bottom:16px}
+.sdiv-btn{background:var(--green);color:var(--navy);border:none;border-radius:50px;
+  padding:10px 28px;font-family:"Sora",sans-serif;font-size:.85rem;font-weight:800;cursor:pointer;transition:all .2s}
+.sdiv-btn:hover{transform:translateY(-2px)}
+
+/* question */
+.subj-tag{display:inline-flex;align-items:center;gap:5px;font-size:.62rem;font-weight:700;
+  letter-spacing:1px;padding:4px 11px;border-radius:50px;margin-bottom:12px;text-transform:uppercase}
+.q-card{background:var(--card-bg);border:1.5px solid rgba(255,255,255,.07);
+  border-radius:16px;padding:22px;margin-bottom:15px}
+.q-text{font-size:.95rem;line-height:1.78;font-weight:500}
+.opts{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.opt{background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.1);
+  border-radius:10px;padding:11px 14px;color:var(--white);font-family:"Sora",sans-serif;
+  font-size:.84rem;cursor:pointer;text-align:left;transition:all .18s;
+  display:flex;align-items:center;gap:10px;width:100%}
+.opt:hover:not(:disabled){border-color:var(--green);background:rgba(0,200,150,.08)}
+.opt-lbl{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.08);
+  display:flex;align-items:center;justify-content:center;font-size:.67rem;font-weight:700;flex-shrink:0;transition:all .18s}
+.opt.correct{border-color:var(--green);background:rgba(0,200,150,.12)}
+.opt.correct .opt-lbl{background:var(--green);color:var(--navy)}
+.opt.wrong{border-color:var(--danger);background:rgba(255,87,87,.1)}
+.opt.wrong .opt-lbl{background:var(--danger);color:#fff}
+.opt:disabled{cursor:default}
+.exp-box{background:rgba(0,200,150,.07);border:1.5px solid rgba(0,200,150,.2);
+  border-radius:12px;padding:14px 18px;margin-bottom:12px;font-size:.81rem;line-height:1.75;color:#b8e8da;display:none}
+.exp-box.show{display:block;animation:fadeUp .3s ease}
+.exp-box strong{color:var(--green);display:block;margin-bottom:4px;font-size:.75rem}
+.timeout-box{background:rgba(255,87,87,.08);border:1.5px solid rgba(255,87,87,.3);
+  border-radius:12px;padding:10px 16px;margin-bottom:12px;font-size:.81rem;color:#ffaaaa;display:none;text-align:center}
+.timeout-box.show{display:block;animation:fadeUp .3s ease}
+.next-btn{background:var(--green);color:var(--navy);border:none;border-radius:50px;
+  padding:11px 30px;font-family:"Sora",sans-serif;font-size:.84rem;font-weight:800;
+  cursor:pointer;box-shadow:0 6px 20px rgba(0,200,150,.25);display:none;transition:all .2s}
+.next-btn.show{display:inline-block;animation:fadeUp .3s ease}
+.next-btn:hover{transform:translateY(-2px)}
+.ai-load{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:54px 20px;color:var(--muted)}
+.spinner{width:34px;height:34px;border:3px solid rgba(0,200,150,.15);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite}
+.ai-lbl{font-size:.77rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══ SCREEN 3 — RESULTS ═══ */
+#results{display:flex;flex-direction:column;align-items:center;padding:38px 20px 50px}
+.res-hero{text-align:center;margin-bottom:24px}
+.res-emoji{font-size:3rem;margin-bottom:10px}
+.res-title{font-family:"DM Serif Display",serif;font-size:1.9rem;margin-bottom:6px}
+.res-score{font-size:3rem;font-weight:800;color:var(--green);line-height:1;margin-bottom:5px}
+.res-sub{color:var(--muted);font-size:.83rem}
+.stats-row{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap;justify-content:center}
+.stat-box{background:var(--card-bg);border:1.5px solid rgba(255,255,255,.07);
+  border-radius:12px;padding:13px 18px;text-align:center;min-width:78px}
+.stat-num{font-size:1.5rem;font-weight:800}
+.stat-lbl{font-size:.59rem;color:var(--muted);margin-top:2px;letter-spacing:.5px}
+.sc-num{color:var(--green)} .sw-num{color:var(--danger)} .st-num{color:var(--gold)}
+.breakdown{width:100%;max-width:660px;margin-bottom:24px}
+.bd-title{font-size:.59rem;font-weight:700;letter-spacing:2px;color:var(--muted);
+  text-transform:uppercase;margin-bottom:11px;text-align:center}
+.srr{display:flex;align-items:center;gap:12px;background:var(--card-bg);
+  border:1.5px solid rgba(255,255,255,.07);border-radius:12px;
+  padding:12px 15px;margin-bottom:7px;cursor:pointer;transition:all .18s}
+.srr:hover{border-color:rgba(255,255,255,.22);transform:translateX(3px)}
+.srr-icon{font-size:1.25rem;flex-shrink:0}
+.srr-info{flex:1;min-width:0}
+.srr-name{font-size:.75rem;font-weight:700;margin-bottom:5px}
+.srr-bar-wrap{height:5px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden}
+.srr-bar{height:100%;border-radius:4px;transition:width .8s ease}
+.srr-score{font-size:.79rem;font-weight:800;white-space:nowrap;flex-shrink:0}
+.res-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn-outline{background:none;border:1.5px solid rgba(255,255,255,.2);color:var(--white);
+  border-radius:50px;padding:10px 23px;font-family:"Sora",sans-serif;font-size:.81rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-outline:hover{border-color:var(--white)}
+
+/* ═══ LEGAL MODAL ═══ */
+.legal-modal-overlay{display:none;position:fixed;inset:0;z-index:200;
+  background:rgba(5,14,28,.85);backdrop-filter:blur(6px);align-items:flex-end;justify-content:center}
+.legal-modal-overlay.open{display:flex;animation:overlayIn .22s ease}
+@keyframes overlayIn{from{opacity:0}to{opacity:1}}
+.legal-modal{background:#0d2040;border:1.5px solid rgba(255,255,255,.1);
+  border-radius:22px 22px 0 0;width:100%;max-width:780px;max-height:88vh;
+  display:flex;flex-direction:column;animation:sheetUp .28s cubic-bezier(.32,0,.67,0) forwards}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.lm-header{display:flex;align-items:center;justify-content:space-between;
+  padding:15px 21px 12px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.lm-title{font-family:"DM Serif Display",serif;font-size:1.2rem;color:var(--white)}
+.lm-close{background:rgba(255,255,255,.08);border:none;color:var(--muted);
+  width:30px;height:30px;border-radius:50%;font-size:.94rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .2s}
+.lm-close:hover{background:rgba(255,255,255,.16);color:var(--white)}
+.lm-tabs{display:flex;gap:6px;padding:10px 21px;
+  border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0;overflow-x:auto;scrollbar-width:none}
+.lm-tabs::-webkit-scrollbar{display:none}
+.lm-tab{padding:5px 12px;border-radius:50px;font-family:"Sora",sans-serif;
+  font-size:.65rem;font-weight:600;cursor:pointer;white-space:nowrap;
+  border:1.5px solid rgba(255,255,255,.12);color:var(--muted);background:transparent;transition:all .18s;flex-shrink:0}
+.lm-tab.active{border-color:var(--green);color:var(--green);background:rgba(0,200,150,.1)}
+.lm-body{overflow-y:auto;padding:20px;flex:1;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.1) transparent}
+.lm-body::-webkit-scrollbar{width:4px}
+.lm-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:4px}
+.lm-section{display:none} .lm-section.active{display:block}
+.lm-section h2{font-size:.85rem;font-weight:700;color:var(--green);margin:17px 0 5px;letter-spacing:.2px}
+.lm-section h2:first-child{margin-top:0}
+.lm-section p,.lm-section li{font-size:.81rem;color:#a8c0d8;line-height:1.8;margin-bottom:6px}
+.lm-section ul{padding-left:16px;margin-bottom:8px} .lm-section a{color:var(--green);text-decoration:underline}
+.contact-form{display:flex;flex-direction:column;gap:10px;max-width:480px;margin-top:5px}
+.cf-label{font-size:.69rem;color:var(--muted);margin-bottom:3px;display:block;letter-spacing:.3px}
+.cf-input,.cf-textarea{width:100%;background:rgba(255,255,255,.05);
+  border:1.5px solid rgba(255,255,255,.1);border-radius:9px;
+  padding:9px 12px;font-family:"Sora",sans-serif;font-size:.81rem;
+  color:var(--white);outline:none;transition:border-color .2s;resize:vertical}
+.cf-input:focus,.cf-textarea:focus{border-color:var(--green)}
+.cf-textarea{min-height:90px}
+.cf-btn{background:var(--green);color:var(--navy);border:none;border-radius:50px;
+  padding:9px 24px;font-family:"Sora",sans-serif;font-size:.81rem;font-weight:800;
+  cursor:pointer;align-self:flex-start;transition:all .2s}
+.cf-btn:hover{transform:translateY(-2px)}
+.cf-success{background:rgba(0,200,150,.1);border:1.5px solid rgba(0,200,150,.3);
+  border-radius:9px;padding:10px 14px;font-size:.78rem;color:var(--green);display:none;margin-top:5px}
+
+/* RESPONSIVE */
+@media(max-width:700px){
+  #app-header{padding:11px 15px}
+  .logo{font-size:1.18rem}
+  .exam-badges{display:none}
+  .home-btn{font-size:.67rem;padding:5px 12px}
+  .hero{padding:28px 20px 24px}
+  .subj-grid{grid-template-columns:repeat(4,1fr);gap:6px}
+  .sc{padding:9px 5px 8px}
+  .sc .si{font-size:1.1rem;margin-bottom:4px}
+  .sc .sn{font-size:.59rem}
+  .sc .sq{display:none}
+  .quiz-inner{padding:13px 13px 36px}
+  .q-card{padding:15px 13px}
+  .q-text{font-size:.88rem}
+  .opt{font-size:.8rem;padding:10px 11px}
+  #app-footer{padding:18px 17px 14px}
+  .footer-links{gap:12px}
+  .prog-wrap{padding:11px 12px}
+}
+@media(max-width:480px){
+  .subj-grid{grid-template-columns:repeat(3,1fr)}
+  .sc .sn{font-size:.57rem}
+  .start-btn{padding:12px 28px;font-size:.85rem}
+  .res-title{font-size:1.55rem}
+  .res-score{font-size:2.4rem}
+  .stat-box{padding:11px 13px;min-width:70px}
+  .stat-num{font-size:1.25rem}
+  .hero-title{font-size:clamp(1.7rem,6vw,2.8rem)}
+}
+@media(max-width:360px){
+  .subj-grid{grid-template-columns:repeat(2,1fr)}
+  .quiz-topbar{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<!-- PERSISTENT HEADER -->
+<header id="app-header">
+  <div class="logo" onclick="goHome()">Edu<span>Prep</span> NG</div>
+  <div class="hdr-right">
+    <button class="home-btn" onclick="goHome()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </button>
+    <div class="exam-badges">
+      <span class="badge b-waec">WAEC</span>
+      <span class="badge b-jamb">JAMB</span>
+      <span class="badge b-neco">NECO</span>
+    </div>
+  </div>
+</header>
+
+<!-- PAGE BODY -->
+<div id="page-body">
+
+<!-- SCREEN 1: HOME -->
+<div id="home" class="screen active">
+  <div class="hero">
+    <div class="hero-eyebrow">🎓 Nigeria&apos;s Free Exam Practice Platform</div>
+    <h1 class="hero-title">Study Hard,<br/><em>Score Higher,</em><br/><span class="hl">Graduate Proudly.</span></h1>
+    <p class="hero-sub"><strong>30 fresh questions per subject — every session.</strong> Instant explanations, randomised answers, WAEC &middot; JAMB &middot; NECO covered. Free forever. No login. Just real preparation.</p>
+  </div>
+  <div class="setup-divider"></div>
+  <div class="setup">
+    <div class="live-scorecard" id="liveScorecard">
+      <p class="lsc-title">Your Last Session</p>
+      <div class="lsc-row">
+        <div class="lsc-item"><div class="lsc-num" id="lscCorrect">0</div><div class="lsc-lbl">Correct</div></div>
+        <div class="lsc-item lsc-wrong"><div class="lsc-num" id="lscWrong">0</div><div class="lsc-lbl">Wrong</div></div>
+        <div class="lsc-item"><div class="lsc-num" id="lscTotal">0</div><div class="lsc-lbl">Total Qs</div></div>
+        <div class="lsc-item lsc-pct"><div class="lsc-num" id="lscPct">0%</div><div class="lsc-lbl">Score</div></div>
+      </div>
+    </div>
+    <p class="slabel">Step 1 &mdash; Select Exam</p>
+    <div class="exam-row">
+      <button class="exam-btn waec active" onclick="selExam('WAEC',this)">WAEC</button>
+      <button class="exam-btn jamb" onclick="selExam('JAMB',this)">JAMB</button>
+      <button class="exam-btn neco" onclick="selExam('NECO',this)">NECO</button>
+    </div>
+    <p class="slabel">Step 2 &mdash; Choose 1&ndash;4 Subjects</p>
+    <p class="combo-hint" id="comboHint">Select between <strong>1 and 4 subjects</strong> &mdash; 30 questions each</p>
+    <div class="subj-grid">
+      <div class="sc s-math" data-s="Mathematics" data-i="&#128208;" onclick="toggleSubj(this)">
+        <div class="sbadge" id="sb-Mathematics"></div>
+        <div class="si">&#128208;</div><div class="sn">Mathematics</div><div class="sq">Algebra &middot; Geometry &middot; Stats</div>
+      </div>
+      <div class="sc s-eng" data-s="English Language" data-i="&#128221;" onclick="toggleSubj(this)">
+        <div class="sbadge" id="sb-English Language"></div>
+        <div class="si">&#128221;</div><div class="sn">English</div><div class="sq">Grammar &middot; Comprehension</div>
+      </div>
+      <div class="sc s-bio" data-s="Biology" data-i="&#129518;" onclick="toggleSubj(this)">
+        <div class="sbadge" id="sb-Biology"></div>
+        <div class="si">&#129518;</div><div class="sn">Biology</div><div class="sq">Cells &middot; Genetics &middot; Ecology</div>
+      </div>
+      <div class="sc s-chem" data-s="Chemistry" data-i="&#9877;&#65039;" onclick="toggleSubj(this)">
+        <div class="sbadge" id="sb-Chemistry"></div>
+        <div class="si">&#9877;&#65039;</div><div class="sn">Chemistry</div><div class="sq">Organic &middot; Inorganic</div>
+      </div>
+      <div class="sc s-phy" data-s="Physics" data-i="&#9889;" onclick="toggleSubj(this)">
+        <div class="sbadge" id="sb-Physics"></div>
+        <div class="si">&#9889;</div><div class="sn">Physics</div><div class="sq">Mechanics &middot; Waves</div>
+      </div>
+      <div class="sc s-gov" data-s="Government" data-i="&#127963;&#65039;" onclick="toggleSubj(this)">
+        <div class="sbadge" id="sb-Government"></div>
+        <div class="si">&#127963;&#65039;</div><div class="sn">Government</div><div class="sq">Polity &middot; Constitution</div>
+      </div>
+      <div class="sc s-econ" data-s="Economics" data-i="&#128202;" onclick="toggleSubj(this)">
+        <div class="sbadge" id="sb-Economics"></div>
+        <div class="si">&#128202;</div><div class="sn">Economics</div><div class="sq">Micro &middot; Macro &middot; Trade</div>
+      </div>
+      <div class="sc s-geo" data-s="Geography" data-i="&#127757;" onclick="toggleSubj(this)">
+        <div class="sbadge" id="sb-Geography"></div>
+        <div class="si">&#127757;</div><div class="sn">Geography</div><div class="sq">Physical &middot; Human &middot; Maps</div>
+      </div>
+      <div class="sc s-lit" data-s="Literature" data-i="&#128214;" onclick="toggleSubj(this)">
+        <div class="sbadge" id="sb-Literature"></div>
+        <div class="si">&#128214;</div><div class="sn">Literature</div><div class="sq">Prose &middot; Drama &middot; Poetry</div>
+      </div>
+      <div class="sc s-agric" data-s="Agricultural Science" data-i="&#127807;" onclick="toggleSubj(this)">
+        <div class="sbadge" id="sb-Agricultural Science"></div>
+        <div class="si">&#127807;</div><div class="sn">Agric Science</div><div class="sq">Crop &middot; Animal &middot; Soil</div>
+      </div>
+    </div>
+    <div class="combo-strip" id="comboStrip"></div>
+    <p class="slabel">Step 3 &mdash; Timer Per Question</p>
+    <div class="timer-row">
+      <button class="timer-btn" onclick="selTimer(0,this)">No Timer</button>
+      <button class="timer-btn active" onclick="selTimer(30,this)">30s</button>
+      <button class="timer-btn" onclick="selTimer(60,this)">60s</button>
+      <button class="timer-btn" onclick="selTimer(90,this)">90s</button>
+    </div>
+    <button class="start-btn" id="startBtn" onclick="startQuiz()" disabled>&#10022; Start Session</button>
+  </div>
+</div>
+
+<!-- SCREEN 2: QUIZ -->
+<div id="quiz" class="screen">
+  <div class="quiz-inner">
+    <div class="quiz-topbar">
+      <span class="q-counter" id="qCounter">Q 1 / 30</span>
+      <div class="quiz-meta">
+        <span class="score-chip" id="scoreChip">Score: 0</span>
+        <div class="tdisp" id="tdisp" style="display:none">
+          <span>&#9201;</span><span class="tclock" id="tclock">30</span>
+        </div>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-block">
+        <div class="prog-labels">
+          <div class="prog-lbl-left"><span class="prog-lbl-icon">&#127760;</span><span class="prog-lbl-text" style="color:var(--green)">Overall Progress</span></div>
+          <span class="prog-lbl-right" id="progRight" style="color:var(--green)">0 / 30</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill pf-overall" id="pFill" style="width:0%"></div></div>
+      </div>
+      <div class="prog-divider"></div>
+      <div class="prog-block">
+        <div class="prog-labels">
+          <div class="prog-lbl-left"><span class="prog-lbl-icon" id="sProgIcon">&#128218;</span><span class="prog-lbl-text" id="sProgLabel" style="color:var(--gold)">Subject</span></div>
+          <span class="prog-lbl-right" id="sProgRight" style="color:var(--gold)">0 / 30</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill pf-subj" id="sFill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div id="quizBody" style="display:flex;flex-direction:column;flex:1"></div>
+  </div>
+</div>
+
+<!-- SCREEN 3: RESULTS -->
+<div id="results" class="screen">
+  <div class="res-hero">
+    <div class="res-emoji" id="resEmoji">&#127881;</div>
+    <h2 class="res-title" id="resTitle">Well Done!</h2>
+    <div class="res-score" id="resScore">80%</div>
+    <p class="res-sub" id="resSub"></p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num sc-num" id="stCorrect">0</div><div class="stat-lbl">CORRECT</div></div>
+    <div class="stat-box"><div class="stat-num sw-num" id="stWrong">0</div><div class="stat-lbl">WRONG</div></div>
+    <div class="stat-box"><div class="stat-num" id="stTotal">0</div><div class="stat-lbl">QUESTIONS</div></div>
+    <div class="stat-box" id="stTimeBox" style="display:none"><div class="stat-num st-num" id="stTime">0s</div><div class="stat-lbl">AVG LEFT</div></div>
+  </div>
+  <div class="breakdown">
+    <p class="bd-title">Performance by Subject &mdash; tap to revisit</p>
+    <div id="bdList"></div>
+  </div>
+  <div class="res-actions">
+    <button class="start-btn" onclick="retryQuiz()">&#8635; Same Combination</button>
+    <button class="btn-outline" onclick="goHome()">New Combination</button>
+  </div>
+</div>
+
+</div><!-- /page-body -->
+
+<!-- LEGAL MODAL -->
+<div class="legal-modal-overlay" id="legalOverlay" onclick="closeLegalOnBg(event)">
+  <div class="legal-modal">
+    <div class="lm-header">
+      <span class="lm-title" id="lmTitle">Privacy Policy</span>
+      <button class="lm-close" onclick="closeLegal()">&#x2715;</button>
+    </div>
+    <div class="lm-tabs">
+      <button class="lm-tab active" onclick="showLegal('privacy',this)">Privacy Policy</button>
+      <button class="lm-tab" onclick="showLegal('terms',this)">Terms of Use</button>
+      <button class="lm-tab" onclick="showLegal('disclaimer',this)">Disclaimer</button>
+      <button class="lm-tab" onclick="showLegal('contact',this)">Contact Us</button>
+    </div>
+    <div class="lm-body">
+      <div class="lm-section active" id="ls-privacy">
+        <h2>1. Information We Collect</h2>
+        <p>EduPrep NG does not require you to create an account or submit personal information to use the platform. We do not collect names, email addresses, or identifying data during normal quiz use.</p>
+        <p>If you contact us via the Contact form, we receive your name, email address, and message content solely to respond to your inquiry.</p>
+        <h2>2. How We Use Information</h2>
+        <ul><li>To respond to support or feedback messages.</li><li>To improve the quality and accuracy of revision questions.</li><li>To monitor general usage patterns via aggregated, non-personal analytics.</li></ul>
+        <h2>3. Cookies and Tracking</h2>
+        <p>EduPrep NG may use cookies and similar technologies, including those placed by Google AdSense, to serve relevant advertisements. You can manage cookie preferences through your browser settings.</p>
+        <h2>4. Third-Party Advertising</h2>
+        <p>We use Google AdSense to display advertisements. You may opt out of personalised advertising by visiting <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener">Google Ads Settings</a>.</p>
+        <h2>5. Data Security</h2>
+        <p>We take reasonable steps to protect any information you provide via the contact form. However, no method of transmission over the Internet is 100% secure.</p>
+        <h2>6. Children&apos;s Privacy</h2>
+        <p>EduPrep NG is designed for secondary school and tertiary students. We do not knowingly collect personal information from children under 13.</p>
+        <h2>7. Changes to This Policy</h2>
+        <p>We may update this Privacy Policy periodically. Last updated: June 2025.</p>
+      </div>
+      <div class="lm-section" id="ls-terms">
+        <h2>1. Acceptance of Terms</h2>
+        <p>By accessing and using EduPrep NG, you agree to be bound by these Terms of Use.</p>
+        <h2>2. Use of the Platform</h2>
+        <ul><li>EduPrep NG is provided for educational and revision purposes only.</li><li>You may not reproduce, redistribute, or commercially exploit any content from this platform without written permission.</li><li>You agree not to attempt to reverse-engineer, scrape, or interfere with the platform.</li><li>You must not use the platform to engage in any unlawful activity.</li></ul>
+        <h2>3. Intellectual Property</h2>
+        <p>All content on EduPrep NG &mdash; including questions, explanations, design, and software &mdash; is the intellectual property of EduPrep NG or its licensors. Questions are independently authored.</p>
+        <h2>4. Accuracy of Content</h2>
+        <p>While we strive to ensure all questions and explanations are accurate and curriculum-aligned, EduPrep NG does not guarantee that all content is error-free. Users are encouraged to cross-reference answers with official textbooks and past papers.</p>
+        <h2>5. Limitation of Liability</h2>
+        <p>EduPrep NG shall not be liable for any loss of exam marks, academic outcomes, or decisions made based on content provided on this platform. Use is entirely at your own risk.</p>
+        <h2>6. Governing Law</h2>
+        <p>These terms are governed by the laws of the Federal Republic of Nigeria.</p>
+      </div>
+      <div class="lm-section" id="ls-disclaimer">
+        <h2>Educational Disclaimer</h2>
+        <p>EduPrep NG is an independent revision tool and is <strong>not affiliated with, endorsed by, or officially connected to</strong> WAEC, JAMB, or NECO in any way.</p>
+        <p>The use of &ldquo;WAEC&rdquo;, &ldquo;JAMB&rdquo;, and &ldquo;NECO&rdquo; on this platform refers only to the examinations those bodies conduct. All questions are independently authored and are not official past questions.</p>
+        <h2>AI-Generated Content</h2>
+        <p>Some questions on EduPrep NG are generated by artificial intelligence. While we moderate AI outputs for quality, AI-generated questions may occasionally contain errors. Always verify with your teacher or textbook if in doubt.</p>
+        <h2>Results Disclaimer</h2>
+        <p>Scores achieved on EduPrep NG are practice indicators only. They do not predict, guarantee, or reflect actual examination results.</p>
+        <h2>External Links</h2>
+        <p>This platform may contain links to external websites. EduPrep NG is not responsible for the content or privacy practices of those sites.</p>
+      </div>
+      <div class="lm-section" id="ls-contact">
+        <h2>Get in Touch</h2>
+        <p>Have a question, spotted an error in a question, or want to partner with us? Fill in the form below and we&apos;ll respond within 48 hours.</p>
+        <div class="contact-form">
+          <div><label class="cf-label" for="cfName">Your Name</label><input class="cf-input" id="cfName" type="text" placeholder="e.g. Amina Bello"/></div>
+          <div><label class="cf-label" for="cfEmail">Email Address</label><input class="cf-input" id="cfEmail" type="email" placeholder="you@example.com"/></div>
+          <div><label class="cf-label" for="cfSubject">Subject</label><input class="cf-input" id="cfSubject" type="text" placeholder="e.g. Question error report"/></div>
+          <div><label class="cf-label" for="cfMsg">Message</label><textarea class="cf-textarea" id="cfMsg" placeholder="Tell us what is on your mind..."></textarea></div>
+          <button class="cf-btn" onclick="submitContact()">Send Message</button>
+          <div class="cf-success" id="cfSuccess">Message received! We will be in touch within 48 hours.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PERSISTENT FOOTER -->
+<footer id="app-footer">
+  <div class="footer-inner">
+    <div class="footer-logo">Edu<span>Prep</span> NG</div>
+    <div class="footer-links">
+      <a href="#" onclick="openLegal('privacy');return false">Privacy Policy</a>
+      <a href="#" onclick="openLegal('terms');return false">Terms of Use</a>
+      <a href="#" onclick="openLegal('disclaimer');return false">Disclaimer</a>
+      <a href="#" onclick="openLegal('contact');return false">Contact Us</a>
+    </div>
+    <p class="footer-copy">
+      &copy; 2025 EduPrep NG. An independent revision platform for Nigerian students.<br/>
+      Not affiliated with WAEC, JAMB, or NECO.
+    </p>
+  </div>
+</footer>
+
+<script src="questions.js"></script>
+<script>
+const META={
+  "Mathematics":{color:"#FFB800",light:"rgba(255,184,0,.12)"},
+  "English Language":{color:"#7eb8ff",light:"rgba(126,184,255,.12)"},
+  "Biology":{color:"#5ef0a0",light:"rgba(94,240,160,.12)"},
+  "Chemistry":{color:"#00C896",light:"rgba(0,200,150,.12)"},
+  "Physics":{color:"#ff7eb8",light:"rgba(255,126,184,.12)"},
+  "Government":{color:"#c084fc",light:"rgba(192,132,252,.12)"},
+  "Economics":{color:"#fb923c",light:"rgba(251,146,60,.12)"},
+  "Geography":{color:"#34d399",light:"rgba(52,211,153,.12)"},
+  "Literature":{color:"#f87171",light:"rgba(248,113,113,.12)"},
+  "Agricultural Science":{color:"#a3e635",light:"rgba(163,230,53,.12)"}
+};
+const EXAM_OFFSET={WAEC:0,JAMB:7,NECO:14};
+const Q_PER_SUBJ=30,MAX_SUBJ=4,MIN_SUBJ=1;
+let selExamVal="WAEC",selSubjects=[],timerSecs=30;
+let sessionPlan=[],flatQ=[],curQ=0,score=0;
+let timerLeft=0,timerInt=null,totalTimeLeft=0;
+let subjScores={},lastSession=null,sectionStarts={};
+
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function prepareQ(raw,subj,icon){const all=shuffle([raw.correct,...raw.wrong]);return{q:raw.q,opts:all,ans:all.indexOf(raw.correct),exp:raw.exp,subj,icon,source:"bank"};}
+function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active");window.scrollTo(0,0);}
+
+function goHome(){
+  stopTimer();showScreen("home");
+  if(lastSession){
+    const sc=document.getElementById("liveScorecard");sc.style.display="block";
+    document.getElementById("lscCorrect").textContent=lastSession.correct;
+    document.getElementById("lscWrong").textContent=lastSession.wrong;
+    document.getElementById("lscTotal").textContent=lastSession.total;
+    document.getElementById("lscPct").textContent=lastSession.pct+"%";
+  }
+}
+
+function selExam(e,btn){
+  selExamVal=e;
+  document.querySelectorAll(".exam-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+function toggleSubj(card){
+  if(card.classList.contains("dim"))return;
+  const s=card.dataset.s,ic=card.dataset.i;
+  const idx=selSubjects.findIndex(x=>x.subj===s);
+  if(idx>=0){selSubjects.splice(idx,1);card.classList.remove("sel");}
+  else{if(selSubjects.length>=MAX_SUBJ)return;selSubjects.push({subj:s,icon:ic});card.classList.add("sel");}
+  document.querySelectorAll(".sc").forEach(c=>{
+    const i=selSubjects.findIndex(x=>x.subj===c.dataset.s);
+    const b=document.getElementById("sb-"+c.dataset.s);
+    if(b)b.textContent=i>=0?i+1:"";
+    c.classList.toggle("dim",selSubjects.length>=MAX_SUBJ&&!selSubjects.some(x=>x.subj===c.dataset.s));
+  });
+  updateStrip();updateHint();
+  document.getElementById("startBtn").disabled=selSubjects.length<MIN_SUBJ;
+}
+
+function updateStrip(){
+  document.getElementById("comboStrip").innerHTML=selSubjects.map(({subj,icon})=>{
+    const{color}=META[subj]||{color:"#00C896"};
+    return`<div class="ctag" style="border-color:${color}55;color:${color}">${icon} ${subj}</div>`;
+  }).join("");
+}
+
+function updateHint(){
+  const n=selSubjects.length,el=document.getElementById("comboHint");
+  if(!n)el.innerHTML="Select between <strong>1 and 4 subjects</strong> — 30 questions each";
+  else if(n===1)el.innerHTML="<strong>1</strong> subject selected — ready, or add up to 3 more";
+  else if(n<4)el.innerHTML=`<strong>${n}/4</strong> selected — ${Q_PER_SUBJ*n} questions total`;
+  else el.innerHTML=`&#10003; <strong>4 subjects</strong> — ${Q_PER_SUBJ*4} questions total`;
+}
+
+function selTimer(s,btn){
+  timerSecs=s;
+  document.querySelectorAll(".timer-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+function buildSession(){
+  const offset=EXAM_OFFSET[selExamVal]||0;
+  sessionPlan=selSubjects.map(({subj,icon})=>({subj,icon,count:Q_PER_SUBJ}));
+  subjScores={};flatQ=[];sectionStarts={};let cursor=0;
+  sessionPlan.forEach(({subj,icon})=>{
+    sectionStarts[subj]=cursor;
+    subjScores[subj]={correct:0,total:Q_PER_SUBJ,icon};
+    const raw=BANK[subj]||[];
+    const rotated=[...raw.slice(offset%raw.length),...raw.slice(0,offset%raw.length)];
+    const picked=shuffle(rotated).slice(0,Q_PER_SUBJ);
+    picked.forEach(r=>{flatQ.push(prepareQ(r,subj,icon));cursor++;});
+  });
+}
+
+function getSubjInfo(idx){
+  let c=0;
+  for(const p of sessionPlan){if(idx>=c&&idx<c+p.count)return{...p,start:c,end:c+p.count-1,qInSubj:idx-c+1};c+=p.count;}
+  return null;
+}
+
+async function startQuiz(){curQ=0;score=0;totalTimeLeft=0;buildSession();showScreen("quiz");await loadQ();}
+async function retryQuiz(){curQ=0;score=0;totalTimeLeft=0;buildSession();showScreen("quiz");await loadQ();}
+
+async function loadQ(){
+  stopTimer();
+  const TOTAL=Q_PER_SUBJ*selSubjects.length;
+  if(curQ>=TOTAL){showResults();return;}
+  const si=getSubjInfo(curQ);
+  document.getElementById("qCounter").textContent=`Q ${curQ+1} / ${TOTAL}`;
+  document.getElementById("scoreChip").textContent=`Score: ${score}`;
+  document.getElementById("pFill").style.width=`${(curQ/TOTAL)*100}%`;
+  document.getElementById("progRight").textContent=`${curQ} / ${TOTAL}`;
+  if(si){
+    const m=META[si.subj]||{};const pct=((si.qInSubj-1)/si.count)*100;
+    document.getElementById("sFill").style.width=`${pct}%`;
+    document.getElementById("sFill").style.boxShadow=`0 0 10px ${m.color}88`;
+    document.getElementById("sProgLabel").textContent=si.subj;
+    document.getElementById("sProgLabel").style.color=m.color||"var(--gold)";
+    document.getElementById("sProgRight").textContent=`${si.qInSubj} / ${si.count}`;
+    document.getElementById("sProgRight").style.color=m.color||"var(--gold)";
+    const ico=document.getElementById("sProgIcon");
+    if(ico)ico.textContent=(sessionPlan.find(p=>p.subj===si.subj)||{}).icon||"&#128218;";
+  }
+  if(si&&si.qInSubj===1&&curQ>0){showDivider(si);return;}
+  const q=flatQ[curQ];if(!q){showResults();return;}
+  if(curQ>0&&curQ%10===0){
+    document.getElementById("quizBody").innerHTML=`<div class="ai-load"><div class="spinner"></div><p class="ai-lbl">AI is generating a ${q.subj} question...</p></div>`;
+    try{const aiQ=await fetchAI(q.subj,q.icon);flatQ[curQ]=aiQ;renderQ(aiQ);}catch{renderQ(q);}
+  } else renderQ(q);
+}
+
+function showDivider(si){
+  const m=META[si.subj]||{color:"#00C896"};
+  const sec=sessionPlan.findIndex(p=>p.subj===si.subj)+1;
+  document.getElementById("quizBody").innerHTML=`
+    <div class="sdiv">
+      <div class="sdiv-icon">${si.icon}</div>
+      <div class="sdiv-title" style="color:${m.color}">${si.subj}</div>
+      <div class="sdiv-meta">Section ${sec} of ${sessionPlan.length} &nbsp;&middot;&nbsp; ${si.count} questions</div>
+      <button class="sdiv-btn" style="background:${m.color}" onclick="startSection()">Start ${si.subj} &rarr;</button>
+    </div>`;
+  window.scrollTo(0,0);
+}
+
+function startSection(){renderQ(flatQ[curQ]);}
+
+async function fetchAI(subj,icon){
+  const prompt=`Generate one multiple-choice revision question for Nigerian ${selExamVal} exam in ${subj}.
+Return ONLY valid JSON (no markdown):
+{"q":"question","opts":["A","B","C","D"],"ans":0,"exp":"explanation"}
+Mix up which option (0-3) is correct. Exam-standard difficulty.`;
+  const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:600,messages:[{role:"user",content:prompt}]})});
+  const data=await res.json();
+  const txt=data.content.map(i=>i.text||"").join("").replace(/```json|```/g,"").trim();
+  const p=JSON.parse(txt);
+  const correct=p.opts[p.ans];const wrong=p.opts.filter((_,i)=>i!==p.ans);
+  const all=shuffle([correct,...wrong]);
+  return{q:p.q,opts:all,ans:all.indexOf(correct),exp:p.exp,subj,icon,source:"ai"};
+}
+
+function renderQ(q){
+  const m=META[q.subj]||{color:"#00C896",light:"rgba(0,200,150,.12)"};
+  const TOTAL=Q_PER_SUBJ*selSubjects.length;
+  document.getElementById("quizBody").innerHTML=`
+    <div class="subj-tag" style="background:${m.light};color:${m.color}">${q.icon} ${q.subj} &middot; ${selExamVal}${q.source==="ai"?" &middot; AI":""}</div>
+    <div class="q-card"><p class="q-text">${q.q}</p></div>
+    <div class="opts">${q.opts.map((opt,i)=>`<button class="opt" onclick="answer(${i},${q.ans})" id="opt${i}"><span class="opt-lbl">${["A","B","C","D"][i]}</span><span>${opt}</span></button>`).join("")}</div>
+    <div class="timeout-box" id="tbox">Time is up! The correct answer is highlighted.</div>
+    <div class="exp-box" id="ebox"><strong>Explanation</strong>${q.exp}</div>
+    <div style="display:flex;justify-content:flex-end;margin-top:6px">
+      <button class="next-btn" id="nBtn" onclick="nextQ()">${curQ+1<TOTAL?"Next &rarr;":"See Results &rarr;"}</button>
+    </div>`;
+  startTimer(q.ans);
+}
+
+function startTimer(correctAns){
+  const d=document.getElementById("tdisp"),c=document.getElementById("tclock");
+  if(!timerSecs||!d){if(d)d.style.display="none";return;}
+  d.style.display="flex";d.className="tdisp";timerLeft=timerSecs;c.textContent=timerLeft;
+  timerInt=setInterval(()=>{
+    timerLeft--;c.textContent=timerLeft;
+    if(timerLeft<=5)d.className="tdisp danger";
+    else if(timerLeft<=Math.ceil(timerSecs*.4))d.className="tdisp warn";
+    if(timerLeft<=0){stopTimer();timeOut(correctAns);}
+  },1000);
+}
+
+function stopTimer(){
+  if(timerInt){clearInterval(timerInt);timerInt=null;}
+  if(timerSecs)totalTimeLeft+=Math.max(0,timerLeft||0);
+  timerLeft=0;
+  const d=document.getElementById("tdisp");if(d)d.className="tdisp";
+}
+
+function timeOut(ans){
+  document.querySelectorAll(".opt").forEach(b=>b.disabled=true);
+  const el=document.getElementById(`opt${ans}`);if(el)el.classList.add("correct");
+  ["tbox","ebox"].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.add("show");});
+  const nb=document.getElementById("nBtn");if(nb)nb.classList.add("show");
+}
+
+function answer(chosen,correct){
+  stopTimer();const q=flatQ[curQ];
+  document.querySelectorAll(".opt").forEach(b=>b.disabled=true);
+  document.getElementById(`opt${correct}`).classList.add("correct");
+  if(chosen!==correct){document.getElementById(`opt${chosen}`).classList.add("wrong");}
+  else{score++;if(q&&subjScores[q.subj])subjScores[q.subj].correct++;document.getElementById("scoreChip").textContent=`Score: ${score}`;}
+  document.getElementById("ebox").classList.add("show");
+  document.getElementById("nBtn").classList.add("show");
+}
+
+async function nextQ(){curQ++;const TOTAL=Q_PER_SUBJ*selSubjects.length;if(curQ>=TOTAL)showResults();else await loadQ();}
+
+function showResults(){
+  stopTimer();showScreen("results");
+  const TOTAL=Q_PER_SUBJ*selSubjects.length;const pct=Math.round((score/TOTAL)*100);
+  document.getElementById("resScore").textContent=`${pct}%`;
+  document.getElementById("stCorrect").textContent=score;
+  document.getElementById("stWrong").textContent=TOTAL-score;
+  document.getElementById("stTotal").textContent=TOTAL;
+  if(timerSecs){document.getElementById("stTime").textContent=`${Math.round(totalTimeLeft/TOTAL)}s`;document.getElementById("stTimeBox").style.display="block";}
+  let emoji="&#128532;",title="Keep Practising!",sub="Review your notes and try again!";
+  if(pct>=80){emoji="&#127942;";title="Excellent!";sub="Outstanding — you are exam-ready!";}
+  else if(pct>=60){emoji="&#128077;";title="Good Job!";sub="Great progress. Push for 80% next time!";}
+  else if(pct>=40){emoji="&#128170;";title="Almost There!";sub="Focus on your weak subjects and try again.";}
+  document.getElementById("resEmoji").textContent=emoji;
+  document.getElementById("resTitle").textContent=title;
+  document.getElementById("resSub").textContent=sub;
+  lastSession={correct:score,wrong:TOTAL-score,total:TOTAL,pct};
+  const list=document.getElementById("bdList");list.innerHTML="";
+  sessionPlan.forEach(({subj,icon})=>{
+    const s=subjScores[subj]||{correct:0,total:Q_PER_SUBJ};
+    const p=Math.round((s.correct/s.total)*100);const m=META[subj]||{color:"#00C896"};
+    const startIdx=sectionStarts[subj]??0;const row=document.createElement("div");row.className="srr";
+    row.innerHTML=`<span class="srr-icon">${icon}</span><div class="srr-info"><div class="srr-name">${subj} <span style="font-size:.61rem;color:var(--muted);font-weight:400">tap to revisit</span></div><div class="srr-bar-wrap"><div class="srr-bar" id="bar${subj.replace(/\s/g,"_")}" style="width:0%;background:${m.color}"></div></div></div><span class="srr-score" style="color:${m.color}">${s.correct}/${s.total}</span>`;
+    row.addEventListener("click",()=>jumpToSection(subj,startIdx));
+    list.appendChild(row);
+    setTimeout(()=>{const b=document.getElementById("bar"+subj.replace(/\s/g,"_"));if(b)b.style.width=`${p}%`;},120);
+  });
+}
+
+function jumpToSection(subj,startIdx){curQ=startIdx;showScreen("quiz");window.scrollTo(0,0);loadQ();}
+
+const LEGAL_TITLES={privacy:"Privacy Policy",terms:"Terms of Use",disclaimer:"Disclaimer",contact:"Contact Us"};
+function openLegal(tab){showLegal(tab,null);document.getElementById("legalOverlay").classList.add("open");document.body.style.overflow="hidden";}
+function closeLegal(){document.getElementById("legalOverlay").classList.remove("open");document.body.style.overflow="";}
+function closeLegalOnBg(e){if(e.target===document.getElementById("legalOverlay"))closeLegal();}
+function showLegal(tab,btn){
+  document.querySelectorAll(".lm-tab").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".lm-section").forEach(s=>s.classList.remove("active"));
+  if(btn)btn.classList.add("active");
+  else{const b=document.querySelector(`.lm-tab[onclick="showLegal('${tab}',this)"]`);if(b)b.classList.add("active");}
+  const sec=document.getElementById("ls-"+tab);if(sec)sec.classList.add("active");
+  const t=document.getElementById("lmTitle");if(t)t.textContent=LEGAL_TITLES[tab]||"Legal";
+  const body=document.querySelector(".lm-body");if(body)body.scrollTop=0;
+}
+function submitContact(){
+  const n=document.getElementById("cfName").value.trim();
+  const e=document.getElementById("cfEmail").value.trim();
+  const m=document.getElementById("cfMsg").value.trim();
+  if(!n||!e||!m){alert("Please fill in your name, email, and message.");return;}
+  document.getElementById("cfSuccess").style.display="block";
+  ["cfName","cfEmail","cfSubject","cfMsg"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
+  setTimeout(()=>{document.getElementById("cfSuccess").style.display="none";},6000);
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLegal();});
+</script>
+</body>
+</html>
